@@ -4,7 +4,7 @@
 {% block title %}Изучение карточек — 14000+{% endblock %}
 
 {% block content %}
-<link rel="stylesheet" href="{% static 'anki/css/anki.css' %}?v=6">
+<link rel="stylesheet" href="{% static 'anki/css/anki.css' %}?v=12">
 <style>
 /* Critical inline styles for anki - override base.css */
 .anki-container { max-width: 1200px; margin: 0 auto; padding: 20px; }
@@ -46,7 +46,10 @@
 
     {# Панель поиска (скрыта) #}
     <div class="search-panel hidden" id="search-panel">
-        <input type="text" id="search-input" placeholder="Поиск слова (английский/русский/испанский)..." autocomplete="off">
+        <div class="search-panel-header">
+            <input type="text" id="search-input" placeholder="Поиск слова (английский/русский/испанский)..." autocomplete="off">
+            <button class="search-close-btn" id="search-close-btn" title="Закрыть (Esc)">✕</button>
+        </div>
         <div class="search-results" id="search-results"></div>
     </div>
 
@@ -85,10 +88,9 @@
                         <span class="card-progress-info" id="card-progress-info"></span>
                     </div>
                     
-                    {# Лицевая сторона (вопрос) #}
+                    {# Лицевая сторона (вопрос) — только слово #}
                     <div class="card-side card-front" id="card-front">
                         <div class="card-word" id="card-word"></div>
-                        
                         
                         <div class="card-hint hidden" id="card-hint">
                             <span class="hint-label">Подсказка:</span>
@@ -151,6 +153,18 @@
                             <div class="detail-row hidden" id="detail-homonyms">
                                 <span class="detail-label">🔀 Омонимы/Омофоны</span>
                                 <div class="detail-content" id="detail-homonyms-text"></div>
+                            </div>
+                            <div class="detail-row hidden" id="detail-en-sound">
+                                <span class="detail-label">🔊 Произношение</span>
+                                <div class="detail-content" id="detail-en-sound-text"></div>
+                            </div>
+                            <div class="detail-row hidden" id="detail-longman-sound">
+                                <span class="detail-label">🔊 Longman</span>
+                                <div class="detail-content" id="detail-longman-sound-text"></div>
+                            </div>
+                            <div class="detail-row hidden" id="detail-card-image">
+                                <span class="detail-label">🖼️ Изображение</span>
+                                <div class="detail-content" id="detail-card-image-text"></div>
                             </div>
                         </div>
                     </div>
@@ -229,5 +243,5 @@
     </main>
 </div>
 
-<script src="{% static 'anki/js/anki.js' %}?v=6"></script>
+<script src="{% static 'anki/js/anki.js' %}?v=13"></script>
 {% endblock %}

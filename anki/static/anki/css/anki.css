@@ -22,7 +22,7 @@
 .anki-container {
     max-width: 1200px;
     margin: 0 auto;
-    padding: 20px;
+    padding: 10px;
     min-height: calc(100vh - 200px);
     display: flex;
     flex-direction: column;
@@ -109,8 +109,14 @@
     margin-bottom: 24px;
 }
 
-.search-panel input {
-    width: 100%;
+.search-panel-header {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.search-panel-header input {
+    flex: 1;
     padding: 12px 16px;
     border: 2px solid var(--anki-border);
     border-radius: 10px;
@@ -118,6 +124,27 @@
     outline: none;
     transition: border-color 0.2s;
     box-sizing: border-box;
+}
+
+.search-panel-header input:focus {
+    border-color: var(--anki-primary);
+}
+
+.search-close-btn {
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    color: var(--anki-text-secondary);
+    padding: 8px 10px;
+    border-radius: 8px;
+    transition: background 0.15s, color 0.15s;
+    line-height: 1;
+}
+
+.search-close-btn:hover {
+    background: #f0f0f0;
+    color: var(--anki-text);
 }
 
 .search-panel input:focus {
@@ -334,7 +361,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 24px;
+    margin-bottom: 16px;
     font-size: 13px;
     color: var(--anki-text-secondary);
 }
@@ -440,6 +467,8 @@
     font-size: 15px;
     line-height: 1.5;
     color: var(--anki-text);
+    max-width: 100%;
+    overflow-x: auto;
 }
 
 .btn-show-more {
@@ -635,7 +664,14 @@
 @media (max-width: 768px) {
     .anki-header {
         flex-wrap: wrap;
-        gap: 12px;
+        gap: 6px;
+        padding: 8px 10px;
+    }
+    .anki-header-left .anki-title {
+        font-size: 18px;
+    }
+    .anki-header-left .anki-subtitle {
+        font-size: 12px;
     }
     .anki-header-center {
         order: 3;
@@ -643,18 +679,55 @@
     }
     .anki-stats-bar {
         justify-content: center;
+        gap: 10px;
+    }
+    .stat-item {
+        padding: 3px 10px;
+    }
+    .stat-value {
+        font-size: 20px;
+    }
+    .stat-label {
+        font-size: 11px;
     }
     .anki-main {
         flex-direction: column;
+        gap: 12px;
     }
     .anki-sidebar {
         width: 100%;
     }
+    .sidebar-section {
+        margin-bottom: 8px;
+    }
+    .sidebar-section h3 {
+        font-size: 14px;
+        margin-bottom: 6px;
+    }
+    .progress-chart {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+    .chart-item {
+        flex: 1 1 45%;
+        min-width: 0;
+        padding: 4px 8px;
+    }
+    .hotkeys {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+    }
+    .hotkeys div {
+        font-size: 12px;
+    }
     .rating-grid {
         flex-wrap: wrap;
+        gap: 6px;
     }
     .rating-btn {
-        min-width: 56px;
+        min-width: 52px;
         padding: 8px 10px;
     }
     .card-word {
@@ -665,5 +738,207 @@
     }
     .back-translation {
         font-size: 18px;
+    }
+    .flashcard {
+        padding: 20px;
+        min-height: 200px;
+    }
+    .anki-container {
+        padding: 6px !important;
+    }
+    .card-area {
+        width: 100%;
+    }
+    .card-container {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .anki-header {
+        padding: 4px 4px;
+        gap: 2px;
+    }
+    .anki-header-left .anki-title {
+        font-size: 15px;
+    }
+    .anki-header-left .anki-subtitle {
+        display: none;
+    }
+    .anki-header-right .btn-icon {
+        font-size: 16px;
+        padding: 2px 6px;
+    }
+    .anki-stats-bar {
+        gap: 2px;
+    }
+    .stat-item {
+        padding: 1px 4px;
+    }
+    .stat-value {
+        font-size: 14px;
+    }
+    .stat-label {
+        font-size: 8px;
+    }
+    .anki-container {
+        padding: 2px !important;
+    }
+    .card-word {
+        font-size: 22px;
+    }
+    .flashcard {
+        padding: 8px 6px !important;
+        min-height: 140px;
+        border-radius: 6px;
+    }
+    .card-header {
+        font-size: 10px;
+        margin-bottom: 10px;
+    }
+    .card-progress-info {
+        font-size: 10px;
+    }
+    .back-word {
+        font-size: 18px;
+    }
+    .back-translation {
+        font-size: 15px;
+        line-height: 1.4;
+    }
+    .back-details {
+        margin-top: 10px;
+        padding-top: 8px;
+    }
+    .detail-label {
+        font-size: 11px;
+    }
+    .detail-content {
+        font-size: 12px;
+    }
+    .detail-row {
+        padding: 4px 6px;
+        margin-bottom: 4px;
+        border-radius: 4px;
+    }
+    .rating-grid {
+        gap: 3px;
+    }
+    .rating-btn {
+        min-width: 38px;
+        padding: 4px 3px;
+        border-radius: 6px;
+    }
+    .rating-emoji {
+        font-size: 15px;
+    }
+    .rating-text {
+        font-size: 7px;
+    }
+    .rating-label {
+        font-size: 12px;
+        margin-bottom: 6px;
+    }
+    .search-panel {
+        padding: 4px;
+    }
+    .search-panel-header input {
+        font-size: 14px;
+        padding: 8px 10px;
+    }
+    .search-close-btn {
+        font-size: 18px;
+        padding: 6px 8px;
+    }
+    .search-result-item {
+        padding: 6px 8px;
+    }
+    .search-result-word {
+        font-size: 14px;
+    }
+    .btn-show-answer {
+        font-size: 14px;
+        padding: 12px 20px;
+        border-radius: 8px;
+        width: 100%;
+    }
+    .rating-buttons {
+        max-width: 100%;
+    }
+    .detail-content audio {
+        width: 100%;
+        max-width: 100%;
+    }
+    .card-progress-bar {
+        margin-bottom: 6px;
+        height: 3px;
+    }
+    .anki-sidebar {
+        padding: 4px;
+    }
+    .btn-primary {
+        font-size: 13px;
+        padding: 8px 16px;
+    }
+    .btn-large {
+        padding: 10px 20px;
+    }
+    .card-state {
+        padding: 20px 8px;
+    }
+    .card-state h2 {
+        font-size: 16px;
+    }
+    .card-state p {
+        font-size: 12px;
+    }
+    .card-area {
+        width: 100%;
+    }
+    .card-container {
+        max-width: 100%;
+    }
+    /* Минимизируем отступы body */
+    body {
+        padding: 0;
+        margin: 0;
+    }
+}
+
+.detail-content audio {
+    max-width: 100% !important;
+    width: 100% !important;
+    height: auto;
+    box-sizing: border-box;
+}
+
+.detail-content img {
+    max-width: 100% !important;
+    height: auto;
+    border-radius: 8px;
+    box-sizing: border-box;
+}
+
+/* Очень маленькие экраны (<360px) */
+@media (max-width: 360px) {
+    .stat-value {
+        font-size: 14px;
+    }
+    .card-word {
+        font-size: 20px;
+    }
+    .rating-btn {
+        min-width: 36px;
+        padding: 4px 3px;
+    }
+    .rating-emoji {
+        font-size: 14px;
+    }
+    .rating-text {
+        font-size: 7px;
+    }
+    .flashcard {
+        padding: 10px;
+        min-height: 120px;
     }
 }

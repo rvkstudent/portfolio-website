@@ -66,9 +66,9 @@ def get_due_cards(request):
 
     new_count = max(0, 20 - len(due_progress))
     if new_count > 0 and studied_ids:
-        new_sample = list(AnkiNote.objects.exclude(note_id__in=studied_ids).order_by('?')[:new_count])
+        new_sample = list(AnkiNote.objects.exclude(note_id__in=studied_ids).order_by('order_num')[:new_count])
     elif new_count > 0:
-        new_sample = list(AnkiNote.objects.order_by('?')[:new_count])
+        new_sample = list(AnkiNote.objects.order_by('order_num')[:new_count])
     else:
         new_sample = []
 
@@ -221,7 +221,7 @@ def serialize_card(note, progress=None):
         'homophones': fix_media_refs(note.homophones or ''),
         'en_sound': fix_media_refs(note.en_sound or ''),
         'longman_sound': fix_media_refs(note.longman_sound or ''),
-        'card_image': note.card_image or '',
+        'card_image': note.card_image or '',  # уже содержит полный HTML с src
         'spanish': note.spanish or '',
         'tags': note.tags or '',
     }

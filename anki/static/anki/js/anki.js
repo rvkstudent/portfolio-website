@@ -30,8 +30,6 @@
         dom.showAnswer = $('btn-show-answer');
         dom.ratingButtons = $('rating-buttons');
         dom.cardWord = $('card-word');
-        dom.cardIpa = $('card-ipa');
-        dom.cardContext = $('card-context');
         dom.cardNumber = $('card-number');
         dom.cardTags = $('card-tags');
         dom.cardProgressInfo = $('card-progress-info');
@@ -42,6 +40,7 @@
         dom.searchInput = $('search-input');
         dom.searchResults = $('search-results');
         dom.btnSearch = $('btn-search');
+        dom.searchCloseBtn = $('search-close-btn');
         dom.btnMoreNew = $('btn-more-new');
         dom.nextReviewInfo = $('next-review-info');
         dom.statStudied = $('stat-studied');
@@ -135,11 +134,11 @@
 
     // ===================== UI =====================
     function showState(name) {
-        dom.loading.classList.toggle('hidden', name !== 'loading');
-        dom.empty.classList.toggle('hidden', name !== 'empty');
-        dom.cardContainer.classList.toggle('hidden', name !== 'cardContainer');
-        dom.showAnswer.classList.add('hidden');
-        dom.ratingButtons.classList.add('hidden');
+        if (dom.loading) dom.loading.classList.toggle('hidden', name !== 'loading');
+        if (dom.empty) dom.empty.classList.toggle('hidden', name !== 'empty');
+        if (dom.cardContainer) dom.cardContainer.classList.toggle('hidden', name !== 'cardContainer');
+        if (dom.showAnswer) dom.showAnswer.classList.add('hidden');
+        if (dom.ratingButtons) dom.ratingButtons.classList.add('hidden');
     }
 
     function showCard(index) {
@@ -157,17 +156,6 @@
 
         dom.cardNumber.textContent = `#${card.order_num || '?'}`;
         dom.cardWord.textContent = card.english || '?';
-        dom.cardIpa.textContent = card.ipa ? `/${card.ipa.replace(/[\[\]]/g, '')}/` : '';
-        dom.cardIpa.style.display = card.ipa ? '' : 'none';
-
-        if (card.oxford_example) {
-            const cleanExample = card.oxford_example.replace(/<[^>]+>/g, '').substring(0, 80);
-            dom.cardContext.textContent = cleanExample ? `— ${cleanExample}…` : '';
-            dom.cardContext.style.display = cleanExample ? '' : 'none';
-        } else {
-            dom.cardContext.style.display = 'none';
-        }
-
         dom.cardTags.textContent = card.progress ? '\uD83D\uDD04' : '\uD83C\uDD95 Новое';
         if (card.progress) {
             dom.cardProgressInfo.textContent = `Инт: ${card.progress.interval}д | Повт: ${card.progress.reps} | Ф: ${card.progress.ease_factor}`;
@@ -176,7 +164,7 @@
         }
 
         dom.backWord.textContent = card.english || '';
-        dom.backTranslation.textContent = card.russian || '';
+        dom.backTranslation.innerHTML = card.russian || '';
 
         setDetail('detail-ipa', card.ipa ? `/${card.ipa.replace(/[\[\]]/g, '')}/` : '');
         setDetail('detail-example', card.oxford_example);
@@ -190,6 +178,14 @@
         setDetail('detail-idioms', card.idioms_list || card.idiom);
         setDetail('detail-proverb', card.proverb);
         setDetail('detail-homonyms', card.homonyms);
+        // Показываем en_sound, longman_sound только если отличается от en_sound
+        setDetail('detail-en-sound', card.en_sound);
+        if (card.longman_sound && card.longman_sound !== card.en_sound) {
+            setDetail('detail-longman-sound', card.longman_sound);
+        } else {
+            setDetail('detail-longman-sound', '');
+        }
+        setDetail('detail-card-image', card.card_image);
 
         state.isFlipped = false;
         dom.front.classList.remove('hidden');
@@ -234,7 +230,7 @@
     }
 
     function updateNextReviewInfo() {
-        if (state.cards.length === 0) {
+        if (state.cards.length === 0 && dom.nextReviewInfo) {
             dom.nextReviewInfo.textContent = 'Все карточки изучены! Возвращайтесь завтра.';
         }
     }
@@ -267,6 +263,7 @@
     }
 
     async function handleSearch(query) {
+        if (!dom.searchResults) return;
         if (!query || query.length < 2) {
             dom.searchResults.innerHTML = '';
             return;
@@ -299,54 +296,59 @@
             `;
         }).join('');
 
-        // Click on info area — navigate to card
-        dom.searchResults.querySelectorAll('.search-result-info').forEach(el => {
-            el.addEventListener('click', function() {
-                const noteId = parseInt(this.dataset.noteId);
-                const idx = state.cards.findIndex(c => c.note_id === noteId);
-                if (idx >= 0) {
-                    state.currentIndex = idx;
-                    showCard(idx);
-                    toggleSearch();
-                } else {
-                    showMessage('Сначала добавьте карточку в изучение через кнопку \u2795 Добавить');
-                }
+        if (dom.searchResults) {
+            // Click on info area — navigate to card
+            dom.searchResults.querySelectorAll('.search-result-info').forEach(el => {
+                el.addEventListener('click', function() {
+                    const noteId = parseInt(this.dataset.noteId);
+                    const idx = state.cards.findIndex(c => c.note_id === noteId);
+                    if (idx >= 0) {
+                        state.currentIndex = idx;
+                        showCard(idx);
+                        toggleSearch();
+                    } else {
+                        showMessage('Сначала добавьте карточку в изучение через кнопку \u2795 Добавить');
+                    }
+                });
             });
-        });
 
-        // Click on add button — add to queue
-        dom.searchResults.querySelectorAll('.search-add-btn').forEach(btn => {
-            btn.addEventListener('click', async function(e) {
-                e.stopPropagation();
-                const noteId = parseInt(this.dataset.noteId);
-                this.disabled = true;
-                this.textContent = '\u23F3';
-                const result = await addToQueue(noteId);
-                if (result && result.success) {
-                    this.textContent = '\u2705';
-                    this.classList.add('search-add-btn-added');
-                    showMessage('Карточка добавлена в изучение!');
-                    // Reload cards in background
-                    loadCards();
-                    loadStats();
-                } else {
-                    this.textContent = '\u2795 Добавить';
-                    this.disabled = false;
-                    showMessage('Ошибка при добавлении', true);
-                }
+            // Click on add button — add to queue
+            dom.searchResults.querySelectorAll('.search-add-btn').forEach(btn => {
+                btn.addEventListener('click', async function(e) {
+                    e.stopPropagation();
+                    const noteId = parseInt(this.dataset.noteId);
+                    this.disabled = true;
+                    this.textContent = '\u23F3';
+                    const result = await addToQueue(noteId);
+                    if (result && result.success) {
+                        this.textContent = '\u2705';
+                        this.classList.add('search-add-btn-added');
+                        showMessage('Карточка добавлена в изучение!');
+                        // Reload cards in background
+                        loadCards();
+                        loadStats();
+                    } else {
+                        this.textContent = '\u2795 Добавить';
+                        this.disabled = false;
+                        showMessage('Ошибка при добавлении', true);
+                    }
+                });
             });
-        });
+        }
     }
 
     function toggleSearch() {
+        if (!dom.searchPanel) return;
         dom.searchPanel.classList.toggle('hidden');
         if (!dom.searchPanel.classList.contains('hidden')) {
-            dom.searchInput.focus();
-            dom.searchInput.value = '';
-            dom.searchResults.innerHTML = '';
+            if (dom.searchInput) {
+                dom.searchInput.focus();
+                dom.searchInput.value = '';
+            }
+            if (dom.searchResults) dom.searchResults.innerHTML = '';
         } else {
-            dom.searchResults.innerHTML = '';
-            dom.searchInput.value = '';
+            if (dom.searchResults) dom.searchResults.innerHTML = '';
+            if (dom.searchInput) dom.searchInput.value = '';
         }
     }
 
@@ -358,12 +360,12 @@
             return;
         }
         if (e.key === 'Escape') {
-            if (!dom.searchPanel.classList.contains('hidden')) {
+            if (dom.searchPanel && !dom.searchPanel.classList.contains('hidden')) {
                 toggleSearch();
                 return;
             }
         }
-        if (!dom.searchPanel.classList.contains('hidden')) return;
+        if (dom.searchPanel && !dom.searchPanel.classList.contains('hidden')) return;
         switch (e.key) {
             case ' ':
                 e.preventDefault();
@@ -388,11 +390,11 @@
         if (state.cards.length > 0) showCard(0);
         else showState('empty');
 
-        dom.flashcard.addEventListener('click', (e) => {
+        if (dom.flashcard) dom.flashcard.addEventListener('click', (e) => {
             if (!state.isFlipped) handleShowAnswer();
         });
-        dom.showAnswer.addEventListener('click', handleShowAnswer);
-        dom.btnMoreNew.addEventListener('click', async () => {
+        if (dom.showAnswer) dom.showAnswer.addEventListener('click', handleShowAnswer);
+        if (dom.btnMoreNew) dom.btnMoreNew.addEventListener('click', async () => {
             showState('loading');
             const data = await loadCards();
             if (data) {
@@ -401,7 +403,8 @@
                 else showState('empty');
             }
         });
-        dom.btnSearch.addEventListener('click', toggleSearch);
+        if (dom.btnSearch) dom.btnSearch.addEventListener('click', toggleSearch);
+        if (dom.searchCloseBtn) dom.searchCloseBtn.addEventListener('click', toggleSearch);
 
         qsa('.rating-btn').forEach(btn => {
             btn.addEventListener('click', () => handleRating(parseInt(btn.dataset.quality)));
